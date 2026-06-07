@@ -1,0 +1,53 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: patient-service
+
+  # PostgreSQL — structured data (patients, appointments, audit logs)
+  datasource:
+    url: jdbc:postgresql://localhost:5432/patient_service_db
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update          # use Flyway in production; update is fine for dev
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  # MongoDB — FHIR documents (simulating Azure Cosmos DB)
+  mongodb:
+    uri: mongodb://localhost:27017/healthlink_fhir
+
+  # OAuth2 Resource Server — validates JWTs issued by auth-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:8081/oauth2/jwks  # auth-service location
+          # In production: https://healthlink-auth.azurewebsites.net
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
+logging:
+  level:
+    com.healthlink: DEBUG
+    org.springframework.security: INFO
